@@ -1,0 +1,111 @@
+{
+  "tauxTVA": 19.25,
+  "boutique": {
+    "nom": "Boutique Loango",
+    "ville": "Pointe-Noire, Congo",
+    "telephone": "+242 06 500 12 34",
+    "vendeur": "M. Koumba"
+  },
+  "produits": [
+    {
+      "id": "A01",
+      "nom": "Pain 250 g",
+      "categorie": "Alimentation",
+      "prixVente": 200,
+      "prixAchat": 140,
+      "stock": 40,
+      "seuilAlerte": 10,
+      "photo": "./images/A01.jpg"
+    },
+    {
+      "id": "A02",
+      "nom": "Sucre en morceaux 1 kg",
+      "categorie": "Épicerie",
+      "prixVente": 1000,
+      "prixAchat": 760,
+      "stock": 12,
+      "seuilAlerte": 5,
+      "photo": "./images/A02.jpg"
+    },
+    {
+      "id": "A03",
+      "nom": "Sardines (boîte)",
+      "categorie": "Alimentation",
+      "prixVente": 500,
+      "prixAchat": 350,
+      "stock": 30,
+      "seuilAlerte": 10,
+      "photo": "./images/A03.jpg"
+    },
+    {
+      "id": "A04",
+      "nom": "Eau minérale 1,5 L",
+      "categorie": "Boissons",
+      "prixVente": 500,
+      "prixAchat": 320,
+      "stock": 24,
+      "seuilAlerte": 12,
+      "photo": "./images/A04.jpg"
+    },
+    {
+      "id": "A05",
+      "nom": "Savon de toilette",
+      "categorie": "Hygiène",
+      "prixVente": 400,
+      "prixAchat": 260,
+      "stock": 18,
+      "seuilAlerte": 6,
+      "photo": "./images/A05.jpg"
+    },
+    {
+      "id": "A06",
+      "nom": "Lait concentré sucré",
+      "categorie": "Alimentation",
+      "prixVente": 750,
+      "prixAchat": 550,
+      "stock": 9,
+      "seuilAlerte": 6,
+      "photo": "./images/A06.jpg"
+    }
+  ],
+  "ventes": [
+    {
+      "id": 40,
+      "numero": "0040",
+      "date": "2026-12-18",
+      "heure": "11:42",
+      "modePaiement": "Espèces",
+      "montantRecu": 5000,
+      "monnaieRendue": 1184,
+      "totalHT": 3200,
+      "tva": 616,
+      "totalTTC": 3816,
+      "vendeur": "M. Koumba",
+      "estAvoir": false,
+      "annuleePar": null,
+      "lignes": [
+        { "produitId": "A02", "nom": "Sucre en morceaux 1 kg", "quantite": 2, "prixUnitaire": 1000, "prixAchat": 760 },
+        { "produitId": "A05", "nom": "Savon de toilette", "quantite": 3, "prixUnitaire": 400, "prixAchat": 260 }
+      ]
+    },
+    {
+      "id": 41,
+      "numero": "0041",
+      "date": "2026-12-18",
+      "heure": "14:15",
+      "modePaiement": "Mobile Money",
+      "telephone": "06 512 34 89",
+      "reference": "MTN-884210",
+      "totalHT": 3000,
+      "tva": 578,
+      "totalTTC": 3578,
+      "vendeur": "M. Koumba",
+      "estAvoir": false,
+      "annuleePar": null,
+      "lignes": [
+        { "produitId": "A01", "nom": "Pain 250 g", "quantite": 5, "prixUnitaire": 200, "prixAchat": 140 },
+        { "produitId": "A04", "nom": "Eau minérale 1,5 L", "quantite": 4, "prixUnitaire": 500, "prixAchat": 320 }
+      ]
+    }
+  ]
+}

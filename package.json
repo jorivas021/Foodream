@@ -1,0 +1,9 @@
+{
+  "name": "caisseboutique-pwa",
+  "version": "2.0.0",
+  "description": "PWA de caisse hors connexion pour boutique de quartier à Pointe-Noire (Projet 1 - LPGL3).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/rules.test.mjs"
+  }
+}
