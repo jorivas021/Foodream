@@ -1,86 +1,136 @@
-const CACHE_VERSION = "caisseboutique-v2.0.0";
-const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./offline.html",
-  "./manifest.webmanifest",
-  "./donnees.json",
-  "./css/styles.css",
-  "./commun/db.js",
-  "./js/rules.js",
-  "./js/app.js",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png",
-  "./images/A01.jpg",
-  "./images/A02.jpg",
-  "./images/A03.jpg",
-  "./images/A04.jpg",
-  "./images/A05.jpg",
-  "./images/A06.jpg"
+// Service worker de CaisseBoutique.
+//
+// Stratégie :
+//  - Installation : pré-cache de toute l'application (liste générée par `npm run precache`).
+//  - Pages (navigation) : cache d'abord (l'application est une page unique), repli sur hors-ligne.html.
+//  - Fichiers statiques : cache d'abord, puis réseau (et mise en cache au passage).
+//  - Mise à jour : le nouveau service worker attend ; l'application affiche « Nouvelle version
+//    disponible » et ne le active que sur demande de l'utilisateur (message SKIP_WAITING).
+//  - Les données (IndexedDB) ne passent jamais par le service worker.
+
+const VERSION = 'e28726a629';
+const PREFIXE = 'caisse-boutique-';
+const CACHE = `${PREFIXE}${VERSION}`;
+
+const FICHIERS = [
+  /* PRECACHE:DEBUT */
+  './',
+  './index.html',
+  './hors-ligne.html',
+  './manifest.webmanifest',
+  './donnees.json',
+  './css/styles.css',
+  './js/app.js',
+  './js/calc.js',
+  './js/composants.js',
+  './js/config.js',
+  './js/db.js',
+  './js/demo.js',
+  './js/fichiers.js',
+  './js/icons-data.js',
+  './js/pwa.js',
+  './js/scanner.js',
+  './js/store.js',
+  './js/theme-init.js',
+  './js/theme.js',
+  './js/ui.js',
+  './js/vues/approvisionnement.js',
+  './js/vues/caisse.js',
+  './js/vues/confirmation.js',
+  './js/vues/encaissement.js',
+  './js/vues/panier.js',
+  './js/vues/reglages.js',
+  './js/vues/stats.js',
+  './js/vues/stock.js',
+  './js/vues/ticket.js',
+  './js/vues/ventes.js',
+  './fonts/barlow-condensed-latin-700-normal.woff2',
+  './fonts/barlow-condensed-latin-800-normal.woff2',
+  './fonts/inter-latin-wght-normal.woff2',
+  './icons/apple-touch-icon.png',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/icon-maskable.svg',
+  './icons/icon.svg',
+  './img/produits/A01.svg',
+  './img/produits/A02.svg',
+  './img/produits/A03.svg',
+  './img/produits/A04.svg',
+  './img/produits/A05.svg',
+  './img/produits/A06.svg',
+  './img/produits/defaut.svg',
+  /* PRECACHE:FIN */
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
-  );
-  // Ne force pas skipWaiting immédiatement afin de permettre le toast de mise à jour
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FICHIERS)));
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_VERSION)
-          .map((key) => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
+    (async () => {
+      const noms = await caches.keys();
+      await Promise.all(noms.filter((n) => n.startsWith(PREFIXE) && n !== CACHE).map((n) => caches.delete(n)));
+      await self.clients.claim();
+    })(),
   );
 });
 
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-self.addEventListener("fetch", (event) => {
-  const { request } = event;
-  if (request.method !== "GET") return;
+self.addEventListener('fetch', (event) => {
+  const requete = event.request;
+  if (requete.method !== 'GET') return;
+  const url = new URL(requete.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Navigation HTML : réseau d'abord, puis cache, puis offline.html
-  if (request.mode === "navigate") {
+  if (requete.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
-          return res;
-        })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("./offline.html")))
+      (async () => {
+        const cache = await caches.open(CACHE);
+        const coque = await cache.match('./index.html', { ignoreSearch: true });
+        if (coque) return coque;
+        try {
+          return await fetch(requete);
+        } catch {
+          return (await cache.match('./hors-ligne.html')) || Response.error();
+        }
+      })(),
     );
     return;
   }
 
-  // Assets statiques / App Shell : cache d'abord, mise à jour en arrière-plan
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((res) => {
-          if (res && res.status === 200 && res.type === "basic") {
-            const clone = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(request, clone));
-          }
-          return res;
-        })
-        .catch(() => {
-          if (request.destination === "document") {
-            return caches.match("./offline.html");
-          }
-          return new Response("", { status: 503, statusText: "Hors ligne" });
-        });
-    })
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const enCache = await cache.match(requete, { ignoreSearch: true });
+      if (enCache) return enCache;
+      try {
+        const reponse = await fetch(requete);
+        if (reponse.ok && reponse.type === 'basic') cache.put(requete, reponse.clone());
+        return reponse;
+      } catch {
+        return Response.error();
+      }
+    })(),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const cible = new URL((event.notification.data && event.notification.data.url) || '#/stock', self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((fenetres) => {
+      for (const f of fenetres) {
+        if ('focus' in f) {
+          f.navigate?.(cible);
+          return f.focus();
+        }
+      }
+      return self.clients.openWindow(cible);
+    }),
   );
 });

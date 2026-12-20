@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démonstration de la migration v1 vers v2</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <h1 class="ecran-titre">Migration de schéma</h1>
+    <p class="ecran-sous-titre">Démonstration : la base passe de la version 1 à la version 2 sans perdre de données.</p>
+    <div class="actions-colonne">
+      <button class="btn btn-secondaire" id="creer" type="button">1. Créer une base en version 1 avec des données</button>
+      <button class="btn btn-primaire" id="migrer" type="button">2. Ouvrir la base avec l'application (version 2)</button>
+    </div>
+    <pre id="journal" class="carte-detail" style="white-space:pre-wrap" aria-live="polite">En attente…</pre>
+    <p class="note">Fermez les autres onglets de l'application avant de commencer. Retour à <a href="index.html">l'application</a>.</p>
+  </main>
+  <script type="module" src="js/demo-migration.js"></script>
+</body>
+</html>

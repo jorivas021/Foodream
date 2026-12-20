@@ -1,9 +1,17 @@
 {
-  "name": "caisseboutique-pwa",
+  "name": "caisse-boutique",
   "version": "2.0.0",
-  "description": "PWA de caisse hors connexion pour boutique de quartier à Pointe-Noire (Projet 1 - LPGL3).",
+  "description": "PWA de caisse pour boutique de quartier (projet 1, LPGL3)",
   "type": "module",
+  "private": true,
   "scripts": {
-    "test": "node --test tests/rules.test.mjs"
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/calc.test.js",
+    "test:db": "node --test tests/db.test.js",
+    "test:tout": "node --test tests/calc.test.js tests/db.test.js",
+    "precache": "node tools/maj-precache.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.0.0"
   }
 }
