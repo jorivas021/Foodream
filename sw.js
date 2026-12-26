@@ -8,7 +8,7 @@
 //    disponible » et ne le active que sur demande de l'utilisateur (message SKIP_WAITING).
 //  - Les données (IndexedDB) ne passent jamais par le service worker.
 
-const VERSION = '39e2ecddb1';
+const VERSION = 'ed54610f91';
 const PREFIXE = 'caisse-boutique-';
 const CACHE = `${PREFIXE}${VERSION}`;
 
