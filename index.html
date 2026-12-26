@@ -19,6 +19,16 @@
   <script src="js/theme-init.js"></script>
 </head>
 <body>
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="splash-contenu">
+      <span class="splash-logo" aria-hidden="true">C</span>
+      <p class="splash-nom">CaisseBoutique</p>
+      <div class="splash-barre" role="progressbar" aria-label="Chargement de l'application" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="splash-remplissage"></span></div>
+      <p class="splash-etape" id="splash-etape">Démarrage de l'application</p>
+    </div>
+  </div>
+  <div id="progres" class="progres" aria-hidden="true"><span></span></div>
+
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
 
   <header class="entete-app">
@@ -40,7 +50,7 @@
   <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
   <div id="annonces" class="sr-only" aria-live="polite"></div>
 
-  <noscript><p class="noscript">CaisseBoutique a besoin de JavaScript pour fonctionner.</p></noscript>
+  <noscript><style>.splash{display:none}</style><p class="noscript">CaisseBoutique a besoin de JavaScript pour fonctionner.</p></noscript>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

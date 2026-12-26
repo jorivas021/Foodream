@@ -1,5 +1,5 @@
 // Point d'entrée : base de données, coque de l'application (en-tête, onglets), routeur à base de #/chemins.
-import { h, icone, etatVide, annoncer } from './ui.js';
+import { h, icone, etatVide, annoncer, progression, squelette } from './ui.js';
 import { getDB, getParametres, initialiser, lire } from './db.js';
 import { chargerDonneesDemo } from './demo.js';
 import { appliquerTheme } from './theme.js';
@@ -74,6 +74,18 @@ async function afficher({ conserverDefilement = false } = {}) {
   }
   const { route, params } = trouve;
   const defilement = window.scrollY;
+
+  // Un rafraîchissement sur place ne doit pas faire clignoter l'écran.
+  const avecRetour = !conserverDefilement;
+  let minuteurSquelette = null;
+  if (avecRetour) {
+    progression.demarrer();
+    // Le squelette n'apparaît que si l'écran met plus de 250 ms à se charger.
+    minuteurSquelette = setTimeout(() => {
+      if (moi === jeton) contenu.replaceChildren(squelette());
+    }, 250);
+  }
+
   try {
     const ctx = {
       params,
@@ -85,6 +97,7 @@ async function afficher({ conserverDefilement = false } = {}) {
     const noeud = await route.vue(ctx);
     if (moi !== jeton) { locaux.forEach((f) => f()); return; }
     contenu.replaceChildren(noeud);
+    if (avecRetour) noeud.classList?.add('vue-apparait');
     window.scrollTo(0, conserverDefilement ? defilement : 0);
     document.title = `${route.titre} - ${ctx.parametres.boutique}`;
     majOnglets(route.onglet);
@@ -100,6 +113,9 @@ async function afficher({ conserverDefilement = false } = {}) {
       texte: 'Vos données sont intactes. Rechargez l\u2019écran pour réessayer.',
       action: { libelle: 'Réessayer', fn: () => afficher() },
     }));
+  } finally {
+    clearTimeout(minuteurSquelette);
+    if (avecRetour) progression.terminer();
   }
 }
 
@@ -135,9 +151,41 @@ function erreurFatale(titre, texte) {
   contenu.replaceChildren(etatVide({ icone: 'circle-alert', titre, texte }));
 }
 
+/* ---------------- Écran de démarrage (barre de chargement) ---------------- */
+
+const splash = (() => {
+  const el = document.getElementById('splash');
+  const remplissage = document.getElementById('splash-remplissage');
+  const etapeTexte = document.getElementById('splash-etape');
+  const barre = el?.querySelector('[role="progressbar"]');
+  const debut = performance.now();
+  const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const visible = el && !document.documentElement.classList.contains('sans-splash');
+  return {
+    etape(pourcentage, texte) {
+      if (!visible) return;
+      remplissage.style.transform = `scaleX(${pourcentage / 100})`;
+      barre.setAttribute('aria-valuenow', String(pourcentage));
+      etapeTexte.textContent = texte;
+    },
+    async fermer() {
+      try { sessionStorage.setItem('caisseboutique.splash', '1'); } catch { /* stockage indisponible */ }
+      if (!el) return;
+      if (visible && !reduit) {
+        // Laisse la barre finir son animation pour que le démarrage reste fluide visuellement.
+        const attente = Math.max(0, 750 - (performance.now() - debut));
+        await new Promise((r) => setTimeout(r, attente));
+      }
+      el.classList.add('sortie');
+      setTimeout(() => el.remove(), 450);
+    },
+  };
+})();
+
 /* ---------------- Démarrage ---------------- */
 
 async function demarrer() {
+  splash.etape(12, 'Démarrage de l\u2019application');
   initialiserInstallation();
   enregistrerServiceWorker();
   construireOnglets();
@@ -147,8 +195,10 @@ async function demarrer() {
   document.querySelector('.lien-evitement')?.addEventListener('click', (e) => { e.preventDefault(); contenu.focus(); });
 
   try {
+    splash.etape(30, 'Ouverture de la base de données');
     await getDB();
     if (!(await lire('parametres', 'initialise'))) {
+      splash.etape(55, 'Chargement du catalogue');
       try {
         await initialiser(await chargerDonneesDemo());
       } catch (e) {
@@ -158,14 +208,18 @@ async function demarrer() {
   } catch (e) {
     console.error(e);
     erreurFatale('Stockage indisponible', 'Le navigateur refuse d\u2019enregistrer des données (navigation privée ?). Ouvrez l\u2019application dans une fenêtre normale.');
+    splash.fermer();
     return;
   }
 
+  splash.etape(78, 'Préparation de l\u2019interface');
   appliquerTheme((await getParametres()).theme);
   await majEntete();
   document.addEventListener('parametres-modifies', majEntete);
   window.addEventListener('hashchange', () => afficher());
   await afficher();
+  splash.etape(100, 'C\u2019est prêt');
+  await splash.fermer();
 }
 
 demarrer();

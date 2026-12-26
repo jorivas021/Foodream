@@ -12,5 +12,14 @@ export const VENDEUR_DEFAUT = 'Vendeur';
 export const SEUIL_SAUVEGARDE_JOURS = 7;
 export const QUANTITE_MAX = 9999;
 
-// Produits ayant une illustration dans img/produits/ (les autres utilisent l'image par défaut).
-export const ILLUSTRATIONS = new Set(['A01', 'A02', 'A03', 'A04', 'A05', 'A06']);
+// Visuel de chaque produit dans img/produits/. Pour utiliser une vraie photo, déposez le fichier dans ce
+// dossier (ex. A01.jpg), changez le nom ci-dessous, puis lancez `npm run precache`.
+// Les produits absents de la liste utilisent l'image par défaut (ou la photo importée dans l'écran Stock).
+export const ILLUSTRATIONS = new Map([
+  ['A01', 'A01.svg'],
+  ['A02', 'A02.svg'],
+  ['A03', 'A03.svg'],
+  ['A04', 'A04.svg'],
+  ['A05', 'A05.svg'],
+  ['A06', 'A06.svg'],
+]);

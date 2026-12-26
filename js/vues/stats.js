@@ -1,5 +1,5 @@
 // Statistiques : chiffre d'affaires, graphique sur 7 jours, marge brute, produits les plus vendus.
-import { h, etatVide, formaterJourCourt, pluriel } from '../ui.js';
+import { h, etatVide, formaterJourCourt, pluriel, animerNombre } from '../ui.js';
 import { toutLire } from '../db.js';
 import { enteteEcran, imageProduit } from '../composants.js';
 import {
@@ -74,11 +74,15 @@ export async function vueStats(ctx) {
     zonePeriode.replaceChildren(
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Période' }, PERIODES.map((p) =>
         h('button', { class: `chip ${p.cle === periode ? 'chip-actif' : ''}`.trim(), type: 'button', 'aria-pressed': String(p.cle === periode),
-          onclick: () => { periode = p.cle; dessinerPeriode(); } }, p.libelle))),
+          onclick: () => {
+            periode = p.cle;
+            dessinerPeriode();
+            zonePeriode.querySelectorAll('[data-compte]').forEach((el) => animerNombre(el, Number(el.dataset.compte), formaterFCFA, 450));
+          } }, p.libelle))),
       h('div', { class: 'cartes-stats' },
-        h('div', { class: 'carte-stat' }, h('p', { class: 'carte-stat-libelle' }, 'Marge brute'), h('p', { class: 'carte-stat-valeur' }, formaterFCFA(marge)),
+        h('div', { class: 'carte-stat' }, h('p', { class: 'carte-stat-libelle' }, 'Marge brute'), h('p', { class: 'carte-stat-valeur', 'data-compte': marge }, formaterFCFA(marge)),
           h('p', { class: 'carte-stat-sous' }, agr.ht > 0 ? `${Math.round((marge / agr.ht) * 100)} % du chiffre d\u2019affaires` : 'Aucune vente sur la période')),
-        h('div', { class: 'carte-stat' }, h('p', { class: 'carte-stat-libelle' }, 'Ventes'), h('p', { class: 'carte-stat-valeur' }, String(agr.nb)),
+        h('div', { class: 'carte-stat' }, h('p', { class: 'carte-stat-libelle' }, 'Ventes'), h('p', { class: 'carte-stat-valeur', 'data-compte-brut': agr.nb }, String(agr.nb)),
           h('p', { class: 'carte-stat-sous' }, `${formaterFCFA(agr.ht)} HT`))),
       h('section', { class: 'carte-detail' },
         h('h2', { class: 'section-titre' }, 'Produits les plus vendus'),
@@ -86,7 +90,8 @@ export async function vueStats(ctx) {
           ? h('ol', { class: 'classement' }, top.map((t, i) => h('li', { class: 'classement-ligne' },
               h('span', { class: `rang ${i < 3 ? `rang-medaille rang-${i + 1}` : ''}`.trim() }, String(i + 1)),
               h('div', { class: 'ligne-photo ligne-photo-petite' }, imageProduit(produits.get(t.produitId) || { id: t.produitId })),
-              h('div', { class: 'classement-info' }, h('p', { class: 'ligne-nom' }, t.nom), h('p', { class: 'ligne-pu' }, `${formaterFCFA(t.ca)} HT`)),
+              h('div', { class: 'classement-info' }, h('p', { class: 'ligne-nom' }, t.nom), h('p', { class: 'ligne-pu' }, `${formaterFCFA(t.ca)} HT`),
+                h('div', { class: 'barre-rel', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.max(6, Math.round((t.quantite / top[0].quantite) * 100))}%` }))),
               h('p', { class: 'classement-quantite' }, pluriel(t.quantite, 'vendu')))))
           : h('p', { class: 'note' }, 'Aucune vente sur cette période.')),
     );
@@ -98,7 +103,7 @@ export async function vueStats(ctx) {
     entete,
     h('section', { class: 'hero-stat', 'aria-label': 'Chiffre d\u2019affaires du jour' },
       h('p', { class: 'hero-libelle' }, 'Chiffre d\u2019affaires du jour'),
-      h('p', { class: 'hero-valeur' }, formaterFCFA(jour.ht)),
+      h('p', { class: 'hero-valeur', 'data-compte': jour.ht }, formaterFCFA(jour.ht)),
       h('p', { class: 'hero-sous' }, `${pluriel(jour.nb, 'vente')}, ${formaterFCFA(jour.ttc)} TTC encaissés`)),
     h('section', { class: 'carte-detail' },
       h('div', { class: 'graphique-entete' }, h('h2', { class: 'section-titre' }, '7 derniers jours'), h('p', { class: 'graphique-total' }, `Semaine : ${formaterFCFA(semaine.ht)} HT`)),
@@ -106,5 +111,9 @@ export async function vueStats(ctx) {
     zonePeriode,
   );
   dessinerPeriode();
+  // Les chiffres clés « comptent » jusqu'à leur valeur à l'ouverture de l'écran.
+  requestAnimationFrame(() => {
+    racine.querySelectorAll('[data-compte]').forEach((el) => animerNombre(el, Number(el.dataset.compte), formaterFCFA));
+  });
   return racine;
 }

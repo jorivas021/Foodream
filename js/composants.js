@@ -2,14 +2,15 @@
 import { h, icone, etatVide, ouvrirFeuille, confirmer, annoncer, pluriel } from './ui.js';
 import * as panier from './store.js';
 import { QUANTITE_MAX, ILLUSTRATIONS } from './config.js';
-import { calculerTotaux, enrichirPanier, formaterFCFA, lireEntier, niveauStock } from './calc.js';
+import { calculerTotaux, enrichirPanier, formaterFCFA, formaterNombre, lireEntier, niveauStock } from './calc.js';
 
 /* ---------------- Photo produit ---------------- */
 
 /** Photo du produit : photo importée, sinon illustration du dossier img/produits, sinon image par défaut. */
 export function imageProduit(produit, classe = '') {
   const importee = typeof produit.photo === 'string' && produit.photo.startsWith('data:image/');
-  const src = importee ? produit.photo : ILLUSTRATIONS.has(produit.id) ? `img/produits/${produit.id}.svg` : 'img/produits/defaut.svg';
+  const fichier = ILLUSTRATIONS.get(produit.id);
+  const src = importee ? produit.photo : fichier ? `img/produits/${fichier}` : 'img/produits/defaut.svg';
   const img = h('img', { class: `photo ${classe}`.trim(), src, alt: '', loading: 'lazy', decoding: 'async' });
   img.addEventListener('error', () => {
     if (img.dataset.repli) return;
@@ -93,7 +94,10 @@ export function carteProduit(produit) {
       { class: 'carte-corps' },
       h('h3', { class: 'carte-nom' }, produit.nom),
       h('p', { class: 'carte-meta' }, h('span', { class: 'code' }, produit.id), h('span', { class: `stock-texte stock-${niveau}` }, `${produit.stock} en stock`)),
-      h('p', { class: 'carte-prix' }, formaterFCFA(produit.prixVente), h('span', { class: 'ht' }, ' HT')),
+      h('p', { class: 'carte-prix', 'aria-label': `${formaterFCFA(produit.prixVente)} hors taxes` },
+        h('span', { class: 'montant' }, formaterNombre(produit.prixVente)),
+        h('span', { class: 'devise' }, 'FCFA'),
+        h('span', { class: 'ht' }, 'HT')),
       depasse && h('p', { class: 'carte-alerte' }, `Seulement ${produit.stock} en stock`),
     ),
   );

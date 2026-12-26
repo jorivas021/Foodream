@@ -212,3 +212,84 @@ export function etatVide({ icone: nomIcone, titre, texte, action = null }) {
     action && h('button', { class: 'btn btn-primaire', type: 'button', onclick: action.fn }, action.libelle),
   );
 }
+
+/* ---------------- Chargement et animations ---------------- */
+
+const reduireMouvement = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Fine barre de progression en haut de l'écran (navigation, enregistrement d'une vente). */
+export const progression = (() => {
+  let valeur = 0;
+  let actifs = 0;
+  let minuteur = null;
+  const barre = () => document.getElementById('progres');
+  const afficher = (v) => {
+    valeur = v;
+    const b = barre();
+    if (b) b.firstElementChild.style.transform = `scaleX(${v})`;
+  };
+  return {
+    demarrer() {
+      actifs += 1;
+      if (actifs > 1) return;
+      clearInterval(minuteur);
+      barre()?.classList.add('visible');
+      afficher(0.1);
+      minuteur = setInterval(() => afficher(valeur + (0.9 - valeur) * 0.14), 160);
+    },
+    terminer() {
+      actifs = Math.max(0, actifs - 1);
+      if (actifs > 0) return;
+      clearInterval(minuteur);
+      afficher(1);
+      setTimeout(() => {
+        barre()?.classList.remove('visible');
+        setTimeout(() => afficher(0), 260);
+      }, 220);
+    },
+  };
+})();
+
+/** Écran « squelette » affiché quand un écran met un peu de temps à charger. */
+export function squelette({ cartes = 6 } = {}) {
+  return h(
+    'div',
+    { class: 'vue squelette', 'aria-busy': 'true', 'aria-label': 'Chargement en cours' },
+    h('div', { class: 'sq sq-titre' }),
+    h('div', { class: 'sq sq-recherche' }),
+    h('div', { class: 'grille-produits' }, Array.from({ length: cartes }, () =>
+      h('div', { class: 'sq-carte' }, h('div', { class: 'sq sq-photo' }), h('div', { class: 'sq sq-texte' }), h('div', { class: 'sq sq-prix' })))),
+  );
+}
+
+/** Fait défiler un nombre de 0 jusqu'à sa valeur (désactivé si l'utilisateur réduit les animations). */
+export function animerNombre(element, valeur, formater = String, duree = 700) {
+  if (reduireMouvement() || !Number.isFinite(valeur) || valeur === 0) {
+    element.textContent = formater(valeur);
+    return;
+  }
+  const debut = performance.now();
+  const pas = (maintenant) => {
+    const t = Math.min(1, (maintenant - debut) / duree);
+    const adouci = 1 - (1 - t) ** 3;
+    element.textContent = formater(Math.round(valeur * adouci));
+    if (t < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
+}
+
+/** Petite explosion de confettis autour d'un élément (fin de vente). */
+export function confettis(conteneur, nombre = 18) {
+  if (reduireMouvement()) return;
+  const couleurs = ['c-rouge', 'c-jaune', 'c-vert', 'c-blanc'];
+  for (let i = 0; i < nombre; i++) {
+    const angle = (Math.PI * 2 * i) / nombre + Math.random() * 0.4;
+    const distance = 90 + Math.random() * 70;
+    const piece = h('span', { class: `confetti ${couleurs[i % couleurs.length]}`, 'aria-hidden': 'true' });
+    piece.style.setProperty('--dx', `${Math.round(Math.cos(angle) * distance)}px`);
+    piece.style.setProperty('--dy', `${Math.round(Math.sin(angle) * distance)}px`);
+    piece.style.setProperty('--rot', `${Math.round(Math.random() * 540 - 270)}deg`);
+    conteneur.append(piece);
+    setTimeout(() => piece.remove(), 1400);
+  }
+}

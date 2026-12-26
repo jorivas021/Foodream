@@ -31,9 +31,11 @@ export async function enregistrerServiceWorker() {
   });
 
   // Quand le nouveau service worker prend la main, on recharge une seule fois.
+  // Pas de rechargement à la toute première installation (il n'y avait pas de version précédente).
+  const avaitUnControleur = !!navigator.serviceWorker.controller;
   let recharge = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (recharge) return;
+    if (recharge || !avaitUnControleur) return;
     recharge = true;
     location.reload();
   });

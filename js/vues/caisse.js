@@ -55,8 +55,10 @@ export async function vueCaisse(ctx) {
       }));
       return;
     }
-    grille.replaceChildren(...trouves.map((p) => {
+    grille.replaceChildren(...trouves.map((p, i) => {
       const noeud = carteProduit(p);
+      noeud.classList.add('carte-entree');
+      noeud.style.setProperty('--i', String(Math.min(i, 12)));
       noeuds.set(p.id, { noeud, q: panier.quantite(p.id) });
       return noeud;
     }));
@@ -123,7 +125,8 @@ export async function vueCaisse(ctx) {
       h('button', {
         class: `chip ${c === categorie ? 'chip-actif' : ''}`.trim(), type: 'button', 'aria-pressed': String(c === categorie),
         onclick: () => { categorie = c; dessinerChips(); dessinerGrille(); },
-      }, icone(c === 'Tout' ? 'layout-grid' : ICONES_CATEGORIES[c] || 'package', { taille: 18 }), c),
+      }, icone(c === 'Tout' ? 'layout-grid' : ICONES_CATEGORIES[c] || 'package', { taille: 18 }), c,
+        h('span', { class: 'chip-compte' }, String(c === 'Tout' ? liste.length : liste.filter((p) => (p.categorie || 'Divers') === c).length))),
     ));
   }
 
@@ -139,15 +142,18 @@ export async function vueCaisse(ctx) {
 
   /* ---- panier flottant (mobile) ---- */
   const barre = h('div', { class: 'barre-panier', hidden: true });
+  let dernierNombre = 0;
   function dessinerBarre() {
     const n = panier.nbArticles();
+    const augmente = n > dernierNombre;
+    dernierNombre = n;
     barre.hidden = n === 0;
     if (n === 0) { barre.replaceChildren(); return; }
     const totaux = calculerTotaux(enrichirPanier(panier.lignes(), produits), ctx.parametres.tva);
     barre.replaceChildren(h(
       'a',
       { class: 'barre-panier-lien', href: '#/panier', 'aria-label': `Voir le panier : ${pluriel(n, 'article')}, total ${formaterFCFA(totaux.ttc)}` },
-      h('span', { class: 'barre-compteur', 'aria-hidden': 'true' }, String(n)),
+      h('span', { class: `barre-compteur ${augmente ? 'bump' : ''}`.trim(), 'aria-hidden': 'true' }, String(n)),
       h('span', { class: 'barre-texte' }, 'Voir le panier'),
       h('span', { class: 'barre-total' }, formaterFCFA(totaux.ttc)),
     ));

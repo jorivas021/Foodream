@@ -1,5 +1,5 @@
 // Écran de confirmation après une vente : grand numéro de commande, monnaie rendue.
-import { h, icone, ouvrirFeuille } from '../ui.js';
+import { h, icone, ouvrirFeuille, animerNombre, confettis } from '../ui.js';
 import { lire, setParametre } from '../db.js';
 import { enteteEcran, libelleMode } from '../composants.js';
 import { formaterFCFA, formaterNumero } from '../calc.js';
@@ -36,6 +36,13 @@ export async function vueConfirmation(ctx) {
     ctx.auDemontage(() => clearTimeout(minuteur));
   }
 
+  const total = h('p', { class: 'confirmation-total' }, formaterFCFA(vente.totalTTC));
+  const coche = h('div', { class: 'confirmation-coche' }, icone('check', { taille: 56 }));
+  requestAnimationFrame(() => {
+    animerNombre(total, vente.totalTTC, formaterFCFA, 600);
+    confettis(coche.parentElement);
+  });
+
   return h(
     'div',
     { class: 'vue vue-confirmation' },
@@ -43,10 +50,10 @@ export async function vueConfirmation(ctx) {
     h(
       'section',
       { class: 'confirmation' },
-      h('div', { class: 'confirmation-coche' }, icone('check', { taille: 56 })),
+      coche,
       h('p', { class: 'confirmation-label' }, 'Commande'),
       h('p', { class: 'confirmation-numero' }, `N° ${formaterNumero(vente)}`),
-      h('p', { class: 'confirmation-total' }, formaterFCFA(vente.totalTTC)),
+      total,
       h('p', { class: 'confirmation-mode' }, `Payé en ${libelleMode(vente.modePaiement).toLowerCase()}`),
       vente.modePaiement === 'especes' && vente.monnaie > 0 && h('div', { class: 'monnaie-ok monnaie-confirmation' }, h('span', {}, 'Monnaie rendue'), h('strong', {}, formaterFCFA(vente.monnaie))),
     ),

@@ -92,6 +92,16 @@ tests/                calc.test.js, db.test.js
 tools/maj-precache.mjs
 ```
 
+## Utiliser de vraies photos de produits
+
+Les visuels fournis (`img/produits/*.svg`) sont des illustrations. Pour un rendu photo :
+
+1. Déposez vos photos dans `img/produits/` (format carré ou 4:3, 800 px de large suffisent, JPG ou WebP).
+2. Dans `js/config.js`, changez le nom du fichier du produit, par exemple `['A01', 'A01.jpg']`.
+3. Lancez `npm run precache`, puis déployez.
+
+Autre solution sans toucher au code : Stock, bouton crayon, « Choisir une photo » (stockée dans la base, par appareil).
+
 ## Choix de conception
 
 - **Photos des produits** : des illustrations (`img/produits/A01.svg` ...) sont fournies. Dans Stock, le bouton « modifier » permet de choisir une vraie photo : elle est réduite à 480 px et stockée dans la base.

@@ -1,5 +1,5 @@
 // Écran Encaissement : choix du mode de paiement, monnaie à rendre, validation de la vente.
-import { h, icone, toast, annoncer } from '../ui.js';
+import { h, icone, toast, annoncer, progression } from '../ui.js';
 import { toutLire, enregistrerVente, ErreurStock } from '../db.js';
 import * as panier from '../store.js';
 import { champ, enteteEcran, afficherRefusStock } from '../composants.js';
@@ -97,7 +97,9 @@ export async function vueEncaissement(ctx) {
   async function valider() {
     if (!estValide()) return;
     bouton.disabled = true;
+    bouton.classList.add('btn-chargement');
     bouton.textContent = 'Enregistrement en cours…';
+    progression.demarrer();
     try {
       const resultat = await enregistrerVente({
         lignes: panier.lignes(),
@@ -114,6 +116,7 @@ export async function vueEncaissement(ctx) {
       annoncer('Vente enregistrée');
       ctx.naviguer(`#/confirmation/${resultat.vente.id}`);
     } catch (erreur) {
+      bouton.classList.remove('btn-chargement');
       bouton.textContent = 'Valider la vente';
       bouton.disabled = !estValide();
       if (erreur instanceof ErreurStock) {
@@ -122,6 +125,8 @@ export async function vueEncaissement(ctx) {
         console.error(erreur);
         toast('La vente n\u2019a pas pu être enregistrée. Réessayez.', { type: 'erreur' });
       }
+    } finally {
+      progression.terminer();
     }
   }
 
